@@ -1,0 +1,1712 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>GUÍA | Lentes con IA que avisan obstáculos</title>
+<meta name="description" content="Lentes con cámara e IA que avisan con pitidos de postes, ramas y banquetas rotas. Preventa del prototipo desde Guadalajara, México.">
+<meta property="og:title" content="GUÍA | Lentes con IA que avisan obstáculos">
+<meta property="og:description" content="Lentes con cámara e IA que avisan con pitidos de postes, ramas y banquetas rotas. Preventa del prototipo desde Guadalajara, México.">
+<meta property="og:url" content="https://guiavison.me/">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://guiavison.me/og-guia.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Patilla de los lentes GUÍA con el módulo de cámara deslizándose por el riel">
+<meta property="og:site_name" content="GUÍA">
+<meta property="og:locale" content="es_MX">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="GUÍA | Lentes con IA que avisan obstáculos">
+<meta name="twitter:description" content="Lentes con cámara e IA que avisan con pitidos de postes, ramas y banquetas rotas. Preventa del prototipo desde Guadalajara, México.">
+<meta name="twitter:image" content="https://guiavison.me/og-guia.jpg">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="canonical" href="https://guiavison.me/">
+<meta name="theme-color" content="#0A1628">
+<script>
+  document.documentElement.classList.add('js');
+  (function(){
+    try {
+      var saved = localStorage.getItem('guia-theme');
+      if (saved === 'dark' || saved === 'light') {
+        document.documentElement.setAttribute('data-theme', saved);
+      } else {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    } catch(e) {}
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #F1F5F9;
+  --fg: #09111E;
+  --muted: #475569;
+  --surface: rgba(255, 255, 255, 0.88);
+  --surface-solid: #FFFFFF;
+  --band: #0B1324;
+  --bandfg: #F8FAFC;
+  --accent: #0284C7;
+  --accent-glow: rgba(2, 132, 199, 0.25);
+  --lamp: #B45309;
+  --lamp-bright: #FFB400;
+  --lamp-glow: rgba(180, 83, 9, 0.3);
+  --line: rgba(15, 23, 42, 0.14);
+  --grid-color: rgba(2, 132, 199, 0.06);
+  --focus: #0284C7;
+  --ok: #15803D;
+  --err: #B91C1C;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+:root[data-theme="dark"] {
+  --bg: #060B16;
+  --fg: #F1F5F9;
+  --muted: #94A3B8;
+  --surface: rgba(15, 23, 42, 0.68);
+  --surface-solid: #0F172A;
+  --band: #0B1324;
+  --bandfg: #F8FAFC;
+  --accent: #00F0FF;
+  --accent-glow: rgba(0, 240, 255, 0.28);
+  --lamp: #FFB400;
+  --lamp-bright: #FFB400;
+  --lamp-glow: rgba(255, 180, 0, 0.35);
+  --line: rgba(0, 240, 255, 0.18);
+  --grid-color: rgba(0, 240, 255, 0.045);
+  --focus: #FFB400;
+  --ok: #4ADE80;
+  --err: #F87171;
+}
+
+*, *::before, *::after { box-sizing: inherit; }
+html { scroll-padding-top: 5rem; -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background-color: var(--bg);
+  color: var(--fg);
+  font-family: "Atkinson Hyperlegible", system-ui, -apple-system, sans-serif;
+  font-size: 1.125rem;
+  line-height: 1.65;
+  transition: background-color .25s ease, color .25s ease;
+  overflow-x: hidden;
+}
+
+.techBg {
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, var(--grid-color) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-color) 1px, transparent 1px);
+  background-size: 44px 44px;
+  pointer-events: none;
+  z-index: -2;
+}
+.ambientGlow {
+  position: fixed;
+  width: 34rem;
+  height: 34rem;
+  top: -10rem;
+  right: -8rem;
+  background: radial-gradient(circle, var(--accent-glow) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: -1;
+}
+
+.wrap { max-width: 66rem; margin: 0 auto; padding: 0 1.35rem; }
+.mono { font-family: "JetBrains Mono", monospace; }
+
+.skip {
+  position: absolute;
+  left: -9999px;
+  top: .75rem;
+  z-index: 100;
+  background: var(--lamp-bright);
+  color: #060B16;
+  font-weight: 700;
+  padding: .75rem 1.25rem;
+  border-radius: .5rem;
+  text-decoration: none;
+}
+.skip:focus { left: 1rem; }
+
+header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  background: color-mix(in srgb, var(--bg) 82%, transparent);
+  border-bottom: 1px solid var(--line);
+  padding: .85rem 0;
+}
+.topBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+}
+.brand {
+  font-family: "JetBrains Mono", monospace;
+  font-weight: 700;
+  font-size: 1.35rem;
+  letter-spacing: .06em;
+  display: inline-flex;
+  align-items: center;
+  gap: .6rem;
+}
+.brandDot {
+  width: .75rem;
+  height: .75rem;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 12px var(--accent);
+  animation: beacon 2.2s infinite;
+}
+@keyframes beacon {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.35); opacity: .55; }
+}
+.navLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.15rem;
+}
+@media (max-width: 36rem) {
+  .navLinks { order: 3; width: 100%; justify-content: space-between; padding-top: .35rem; border-top: 1px solid var(--line); }
+}
+.navLinks a {
+  color: var(--muted);
+  text-decoration: none;
+  font-size: .92rem;
+  font-weight: 700;
+  transition: color .2s;
+}
+.navLinks a:hover { color: var(--accent); }
+
+.chipBtn {
+  font: inherit;
+  font-size: .9rem;
+  font-weight: 700;
+  padding: .45rem 1rem;
+  border-radius: 999px;
+  border: 1.5px solid var(--line);
+  background: var(--surface);
+  color: var(--fg);
+  cursor: pointer;
+  transition: border-color .2s, transform .15s;
+}
+.chipBtn:hover { border-color: var(--accent); transform: translateY(-1px); }
+
+section { padding: 4.25rem 0; }
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  font-family: "JetBrains Mono", monospace;
+  font-size: .8rem;
+  font-weight: 700;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  border: 1px solid var(--line);
+  padding: .35rem .85rem;
+  border-radius: 999px;
+  margin-bottom: 1.1rem;
+}
+
+h1 {
+  font-size: clamp(2.4rem, 6.2vw, 4.15rem);
+  line-height: 1.06;
+  letter-spacing: -.02em;
+  margin: 0 0 1.25rem;
+}
+.gradText {
+  background: linear-gradient(120deg, var(--fg) 25%, var(--accent) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+h2 {
+  font-size: clamp(1.75rem, 4.2vw, 2.5rem);
+  line-height: 1.15;
+  margin: 0 0 1rem;
+}
+h3 { font-size: 1.3rem; margin: 0 0 .65rem; }
+p { margin: 0 0 1rem; max-width: 44rem; }
+.lead { font-size: 1.25rem; color: var(--muted); }
+
+.btnGroup { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.5rem; }
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  padding: .9rem 1.5rem;
+  font: inherit;
+  font-weight: 700;
+  border-radius: .65rem;
+  border: 2px solid var(--accent);
+  background: var(--accent);
+  color: #060B16;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: 0 4px 20px var(--accent-glow);
+  transition: transform .18s, box-shadow .18s, background-color .18s;
+}
+.btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 28px var(--accent-glow);
+}
+.btn:active { transform: translateY(1px); }
+.btn.alt {
+  background: var(--surface);
+  color: var(--fg);
+  border-color: var(--line);
+  box-shadow: none;
+}
+.btn.alt:hover { border-color: var(--accent); }
+
+a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visible, textarea:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.hero { padding-top: 3.25rem; }
+.heroGrid { display: grid; gap: 2.5rem; align-items: center; }
+@media (min-width: 54rem) { .heroGrid { grid-template-columns: 1.2fr 1fr; } }
+
+.hudCard {
+  background: var(--surface);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--line);
+  border-radius: 1.25rem;
+  padding: 1.5rem;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, .25);
+  position: relative;
+  overflow: hidden;
+}
+.hudTop {
+  display: flex;
+  justify-content: space-between;
+  font-family: "JetBrains Mono", monospace;
+  font-size: .78rem;
+  color: var(--accent);
+  border-bottom: 1px solid var(--line);
+  padding-bottom: .75rem;
+  margin-bottom: 1rem;
+}
+.visual {
+  position: relative;
+  aspect-ratio: 16 / 11;
+  width: 100%;
+  display: grid;
+  place-items: center;
+  border-radius: .85rem;
+  background: radial-gradient(circle at center, var(--accent-glow), transparent 72%);
+  overflow: hidden;
+}
+.scanLine {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  box-shadow: 0 0 12px var(--accent);
+  animation: scan 3.2s linear infinite;
+}
+@keyframes scan {
+  0% { top: 5%; opacity: 0; }
+  15% { opacity: 1; }
+  85% { opacity: 1; }
+  100% { top: 95%; opacity: 0; }
+}
+.ring {
+  position: absolute;
+  width: 11rem;
+  height: 11rem;
+  border: 2px solid var(--lamp-bright);
+  border-radius: 50%;
+  opacity: 0;
+  animation: pulso 3.2s ease-out infinite;
+}
+.ring:nth-child(2) { animation-delay: 1.05s; }
+.ring:nth-child(3) { animation-delay: 2.1s; }
+@keyframes pulso {
+  0% { transform: scale(.25); opacity: .9; }
+  100% { transform: scale(1.3); opacity: 0; }
+}
+.visual svg { position: relative; width: 72%; max-width: 15rem; height: auto; color: var(--fg); z-index: 2; }
+.hudSpecs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: .5rem;
+  margin-top: 1rem;
+  padding-top: .85rem;
+  border-top: 1px solid var(--line);
+  font-family: "JetBrains Mono", monospace;
+  font-size: .75rem;
+  text-align: center;
+}
+.hudSpecs strong { display: block; color: var(--fg); font-size: .9rem; }
+.hudSpecs span { color: var(--muted); }
+
+/* Banda Simulador Interactivo */
+.band {
+  background: var(--band);
+  color: var(--bandfg);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.demoHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.voiceToggle {
+  font-family: "JetBrains Mono", monospace;
+  font-size: .82rem;
+  font-weight: 700;
+  padding: .45rem .95rem;
+  border-radius: 999px;
+  border: 1.5px solid rgba(255, 180, 0, 0.45);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--bandfg);
+  cursor: pointer;
+  transition: background .2s, border-color .2s;
+}
+.voiceToggle[aria-pressed="true"] {
+  background: rgba(255, 180, 0, 0.2);
+  border-color: var(--lamp-bright);
+  color: var(--lamp-bright);
+}
+.demoBox {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 180, 0, 0.28);
+  border-radius: 1.25rem;
+  padding: 2rem;
+  margin-top: 1.5rem;
+}
+.demoControls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: .75rem;
+  margin: 1.25rem 0;
+}
+.band .btn {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 180, 0, 0.5);
+  color: var(--bandfg);
+  box-shadow: none;
+  justify-content: space-between;
+}
+.band .btn:hover {
+  border-color: var(--lamp-bright);
+  background: rgba(255, 180, 0, 0.12);
+}
+.band .btn[aria-pressed="true"] {
+  background: var(--lamp-bright);
+  border-color: var(--lamp-bright);
+  color: #060B16;
+  box-shadow: 0 0 24px rgba(255, 180, 0, 0.35);
+}
+.beepBadge {
+  font-family: "JetBrains Mono", monospace;
+  font-size: .78rem;
+  padding: .15rem .5rem;
+  border-radius: .35rem;
+  background: rgba(0, 0, 0, 0.35);
+  color: var(--lamp-bright);
+}
+.band .btn[aria-pressed="true"] .beepBadge {
+  background: #060B16;
+  color: var(--lamp-bright);
+}
+
+.dots { display: flex; gap: .85rem; margin-top: 1.25rem; align-items: center; }
+.dots i {
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 50%;
+  border: 2px solid var(--lamp-bright);
+  background: transparent;
+  transition: background .08s, transform .08s, box-shadow .08s;
+}
+.dots i.on {
+  background: var(--lamp-bright);
+  transform: scale(1.25);
+  box-shadow: 0 0 18px var(--lamp-bright);
+}
+#aviso {
+  font-size: clamp(1.35rem, 4vw, 2.15rem);
+  line-height: 1.25;
+  font-weight: 700;
+  color: var(--lamp-bright);
+  min-height: 3.4em;
+  display: flex;
+  align-items: center;
+  margin: 1rem 0 0;
+  transition: opacity .2s;
+}
+#aviso.cambia { opacity: .15; }
+
+.cardsGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16.5rem, 1fr));
+  gap: 1.25rem;
+  margin-top: 1.75rem;
+}
+.glassCard {
+  background: var(--surface);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  padding: 1.6rem;
+  transition: transform .25s, border-color .25s;
+}
+.glassCard:hover {
+  transform: translateY(-4px);
+  border-color: var(--accent);
+}
+.stepNum {
+  font-family: "JetBrains Mono", monospace;
+  font-size: .85rem;
+  font-weight: 700;
+  color: var(--accent);
+  margin-bottom: .5rem;
+  display: block;
+}
+
+.tabla {
+  overflow-x: auto;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  padding: .5rem 1.25rem;
+  margin-top: 1.5rem;
+}
+table { border-collapse: collapse; width: 100%; min-width: 28rem; }
+th, td {
+  text-align: left;
+  padding: 1rem .75rem;
+  border-bottom: 1px solid var(--line);
+  vertical-align: middle;
+}
+tr:last-child td { border-bottom: none; }
+th { font-weight: 700; color: var(--muted); font-size: .92rem; text-transform: uppercase; letter-spacing: .04em; }
+
+.pill {
+  display: inline-block;
+  font-family: "JetBrains Mono", monospace;
+  font-size: .8rem;
+  font-weight: 700;
+  padding: .25rem .7rem;
+  border-radius: 999px;
+}
+.pill.ok { background: color-mix(in srgb, var(--ok) 16%, transparent); color: var(--ok); }
+.pill.warn { background: color-mix(in srgb, var(--lamp) 16%, transparent); color: var(--lamp); }
+.pill.dev { background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent); }
+
+.metricVal {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 2.35rem;
+  font-weight: 700;
+  color: var(--accent);
+  line-height: 1.1;
+  margin: .35rem 0 .65rem;
+}
+.barTrack {
+  width: 100%;
+  height: .55rem;
+  background: color-mix(in srgb, var(--fg) 12%, transparent);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-bottom: .85rem;
+}
+.barFill {
+  height: 100%;
+  width: 0;
+  background: linear-gradient(90deg, var(--accent), var(--lamp-bright));
+  border-radius: 999px;
+  transition: width 1.1s cubic-bezier(.22, 1, .36, 1);
+}
+.rv.in .barFill {
+  width: var(--target-w, 0%);
+}
+.classChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .65rem;
+  margin-top: 1.5rem;
+}
+.classChip {
+  font-family: "JetBrains Mono", monospace;
+  font-size: .84rem;
+  padding: .45rem .85rem;
+  border-radius: .6rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+.classChip strong { color: var(--accent); }
+
+.precioGrid { display: grid; gap: 1.5rem; margin-top: 1.5rem; }
+@media (min-width: 52rem) { .precioGrid { grid-template-columns: 1fr 1.15fr; } }
+
+.card {
+  background: var(--band);
+  color: var(--bandfg);
+  border: 1px solid var(--line);
+  border-radius: 1.25rem;
+  padding: 2rem;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, .22);
+}
+.card .btn {
+  background: var(--lamp-bright);
+  border-color: var(--lamp-bright);
+  color: #060B16;
+  width: 100%;
+  box-shadow: 0 4px 20px rgba(255, 180, 0, 0.35);
+}
+.card ul { padding-left: 1.2rem; margin: .75rem 0 1.25rem; color: #CBD5E1; }
+.card li { margin-bottom: .5rem; }
+
+.precio {
+  font-family: "JetBrains Mono", monospace;
+  font-size: clamp(2.4rem, 7vw, 3.5rem);
+  font-weight: 700;
+  line-height: 1.05;
+  color: var(--lamp-bright);
+  margin: .35rem 0 .6rem;
+}
+
+.cant { display: flex; align-items: center; gap: 1rem; margin: .75rem 0 1.25rem; }
+.cant button {
+  width: 2.85rem;
+  height: 2.85rem;
+  font: inherit;
+  font-size: 1.45rem;
+  font-weight: 700;
+  border-radius: 50%;
+  border: 2px solid var(--accent);
+  background: transparent;
+  color: var(--accent);
+  cursor: pointer;
+  transition: background .15s, color .15s;
+}
+.cant button:hover { background: var(--accent); color: #060B16; }
+.cant output { min-width: 2ch; font-family: "JetBrains Mono", monospace; font-size: 1.55rem; font-weight: 700; text-align: center; }
+#total { font-family: "JetBrains Mono", monospace; font-size: 1.45rem; font-weight: 700; color: var(--lamp-bright); }
+
+.formGrid { display: grid; gap: 1rem; margin-top: 1rem; }
+.field { display: flex; flex-direction: column; gap: .35rem; }
+.field label { font-weight: 700; font-size: .98rem; }
+.field input, .field textarea {
+  font: inherit;
+  padding: .8rem .95rem;
+  border-radius: .55rem;
+  border: 1.5px solid rgba(148, 163, 184, 0.35);
+  background: rgba(6, 11, 22, 0.75);
+  color: #F8FAFC;
+  width: 100%;
+  transition: border-color .2s;
+}
+.field input:focus, .field textarea:focus { border-color: var(--accent); }
+
+.trampa { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.chk { display: flex; gap: .6rem; align-items: center; font-weight: 400; cursor: pointer; }
+.chk input { width: 1.3rem; height: 1.3rem; margin: 0; flex: none; }
+.priv { font-size: .92rem; color: #94A3B8; margin: 0; max-width: 34rem; }
+.statusMsg { margin-top: .85rem; font-weight: 700; min-height: 1.5em; }
+.statusMsg.ok { color: #4ADE80; }
+.statusMsg.err { color: #F87171; }
+
+details {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: .85rem;
+  padding: 1.1rem 1.35rem;
+  margin-bottom: .85rem;
+  max-width: 46rem;
+}
+summary { font-weight: 700; cursor: pointer; }
+details p { margin: .85rem 0 0; color: var(--muted); }
+
+footer {
+  padding: 2.5rem 0 3.5rem;
+  color: var(--muted);
+  font-size: .98rem;
+  border-top: 1px solid var(--line);
+}
+
+.js .rv { opacity: 0; transform: translateY(16px); transition: opacity .6s ease, transform .6s ease; }
+.js .rv.in { opacity: 1; transform: none; }
+
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+@media (prefers-reduced-motion: reduce) {
+  #aviso, .btn, body, .barFill { transition: none; }
+  .ring, .scanLine, .brandDot { animation: none; }
+  .ring { opacity: .3; transform: scale(.5); }
+  .js .rv { opacity: 1; transform: none; transition: none; }
+  .barFill { width: var(--target-w, 0%); }
+}
+
+/* ===== efectos-ui: microinteracciones ===== */
+/* 1) Interruptor elástico (modo claro/oscuro) */
+#toggleTema { position: relative; padding-right: 3.9rem; --kw: .9rem; }
+#toggleTema::before { content: ""; position: absolute; right: .6rem; top: 50%; width: 2.4rem; height: 1.3rem; margin-top: -.65rem; border-radius: 999px; background: var(--line); transition: background .3s; }
+#toggleTema[aria-pressed="true"]::before { background: var(--accent); }
+#toggleTema::after { content: ""; position: absolute; top: 50%; height: .9rem; width: var(--kw); margin-top: -.45rem; border-radius: 999px; background: var(--fg);
+  right: calc(.6rem + 2.4rem - var(--kw) - .2rem);
+  transition: right .55s cubic-bezier(.34, 1.8, .5, 1), width .25s cubic-bezier(.34, 1.8, .5, 1), background .3s; }
+#toggleTema[aria-pressed="true"]::after { right: calc(.6rem + .2rem); background: #060B16; }
+#toggleTema:active { --kw: 1.5rem; transform: none; }
+
+/* 3) Botón magnético: se mueve con la propiedad 'translate' (no pelea con hover) */
+.magnetico { transition: transform .18s, box-shadow .18s, background-color .18s, translate .25s cubic-bezier(.2, .8, .2, 1.4); }
+
+/* 4) Pestaña deslizante en el menú */
+.navLinks { position: relative; }
+.navLinks a { position: relative; z-index: 1; }
+.navPill { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 0; border-radius: 999px; pointer-events: none; opacity: 0;
+  background: color-mix(in srgb, var(--accent) 16%, transparent); border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+  transition: left .4s cubic-bezier(.34, 1.3, .5, 1), top .4s cubic-bezier(.34, 1.3, .5, 1), width .4s cubic-bezier(.34, 1.3, .5, 1), height .4s, opacity .25s; }
+.navLinks a.activo { color: var(--accent); }
+
+/* 5) Esqueleto mientras carga el visor 3D */
+#visor3dMsg { color: var(--muted); background: linear-gradient(100deg, transparent 30%, color-mix(in srgb, var(--fg) 10%, transparent) 50%, transparent 70%); background-size: 220% 100%; animation: brillo 1.5s linear infinite; }
+@keyframes brillo { from { background-position: 120% 0; } to { background-position: -120% 0; } }
+
+/* 6) Botón que se vuelve barra de progreso */
+.btn.prog { position: relative; overflow: hidden; }
+.btn.prog::after { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: var(--p, 0%); background: rgba(6, 11, 22, .22); transition: width .3s ease; pointer-events: none; }
+.btn.prog.listo { background: var(--ok); border-color: var(--ok); color: #fff; }
+
+@media (prefers-reduced-motion: reduce) {
+  #toggleTema::after, #toggleTema::before, .navPill, .btn.prog::after, .magnetico { transition: none; }
+  #visor3dMsg { animation: none; background: none; }
+}
+/* ===== fin efectos-ui ===== */
+
+/* ===== paleta v2: azul marino + azul suave + ámbar ===== */
+:root {
+  --bg: #F4F8FC; --accent: #1D6FB8; --accent-glow: rgba(29, 111, 184, .22); --grid-color: rgba(29, 111, 184, .05);
+  --line: rgba(15, 40, 80, .14); --focus: #1D6FB8; --lamp-bright: #F5A800;
+}
+:root[data-theme="dark"] {
+  --bg: #0A1628; --surface: rgba(20, 38, 66, .72); --surface-solid: #12223B; --band: #0E1D34;
+  --accent: #5BB8F0; --accent-glow: rgba(91, 184, 240, .24); --line: rgba(147, 197, 253, .20); --grid-color: rgba(147, 197, 253, .04);
+  --lamp-bright: #FFB400;
+}
+/* botón principal en ámbar (texto oscuro: contraste alto) */
+.btnGroup .btn:not(.alt), #precio .btn[type="submit"] {
+  background: var(--lamp-bright); border-color: var(--lamp-bright); color: #1A1200; box-shadow: 0 4px 20px rgba(245, 168, 0, .30);
+}
+.btnGroup .btn:not(.alt):hover, #precio .btn[type="submit"]:hover { box-shadow: 0 8px 28px rgba(245, 168, 0, .42); }
+.navLinks a.activo { color: var(--accent); }
+/* ===== fin paleta v2 ===== */
+
+/* ===== acordeón fluido ===== */
+details { overflow: hidden; transition: border-color .3s, background-color .3s, box-shadow .3s; }
+details:hover { border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); }
+details[open] { border-color: color-mix(in srgb, var(--accent) 70%, var(--line)); box-shadow: 0 6px 24px var(--accent-glow); }
+summary { list-style: none; display: flex; align-items: center; gap: .75rem; -webkit-tap-highlight-color: transparent; }
+summary::-webkit-details-marker { display: none; }
+summary::before { content: ""; flex: none; width: .55rem; height: .55rem; border-right: 2.5px solid var(--accent); border-bottom: 2.5px solid var(--accent);
+  transform: rotate(-45deg); transition: transform .38s cubic-bezier(.34, 1.56, .64, 1); }
+details[open] > summary::before { transform: rotate(45deg) translate(-1px, -1px); }
+summary:hover::before { margin-left: 2px; }
+details[open] > summary:hover::before { margin-left: 0; }
+@media (prefers-reduced-motion: reduce) { details, summary::before { transition: none; } }
+/* ===== fin acordeón ===== */
+
+/* ===== bandas (Simulador y Colaboración) también cambian con el tema claro ===== */
+:root[data-theme="light"] .band { --band: #E4EEF9; --bandfg: #0A1628; background: var(--band); color: var(--bandfg); }
+:root[data-theme="light"] .band .tag { color: var(--lamp) !important; border-color: rgba(180, 83, 9, .35) !important; }
+:root[data-theme="light"] .band .voiceToggle { background: rgba(10, 22, 40, .05); border-color: rgba(180, 83, 9, .5); color: var(--bandfg); }
+:root[data-theme="light"] .band .voiceToggle[aria-pressed="true"] { background: rgba(180, 83, 9, .14); border-color: var(--lamp); color: var(--lamp); }
+:root[data-theme="light"] .band .demoBox { background: rgba(255, 255, 255, .72); border-color: rgba(180, 83, 9, .30); box-shadow: 0 8px 28px rgba(15, 40, 80, .08); }
+:root[data-theme="light"] .band .btn { background: #fff; border-color: rgba(180, 83, 9, .5); color: var(--bandfg); }
+:root[data-theme="light"] .band .btn:hover { background: rgba(245, 168, 0, .18); border-color: var(--lamp); }
+:root[data-theme="light"] .band .btn[aria-pressed="true"] { background: var(--lamp-bright); border-color: var(--lamp-bright); color: #1A1200; }
+:root[data-theme="light"] .band .beepBadge { background: rgba(180, 83, 9, .12); color: var(--lamp); }
+:root[data-theme="light"] .band .btn[aria-pressed="true"] .beepBadge { background: #1A1200; color: var(--lamp-bright); }
+:root[data-theme="light"] .band .dots i { border-color: var(--lamp); }
+:root[data-theme="light"] .band .dots i.on { background: var(--lamp-bright); border-color: var(--lamp-bright); }
+:root[data-theme="light"] .band #aviso { color: var(--lamp); }
+:root[data-theme="light"] .band .field input, :root[data-theme="light"] .band .field textarea { background: #fff; border-color: rgba(10, 22, 40, .25); color: var(--bandfg); }
+:root[data-theme="light"] .band .priv { color: var(--muted); }
+:root[data-theme="light"] .band .statusMsg.ok { color: var(--ok); }
+:root[data-theme="light"] .band .statusMsg.err { color: var(--err); }
+:root[data-theme="light"] .band a { color: var(--accent); }
+/* ===== fin bandas ===== */
+
+/* arreglo: texto y enlace de las casillas de aviso en una sola línea fluida; enlaces legibles en bandas/tarjetas oscuras */
+.chk { display: block; padding-left: 2rem; position: relative; line-height: 1.5; }
+.chk input { position: absolute; left: 0; top: .1rem; }
+.band a, .card a { color: var(--accent); }
+:root[data-theme="light"] .card a { color: #5BB8F0; }
+/* ===== fin arreglo casillas ===== */
+
+/* ===== tarjetas de Preventa también cambian con el tema claro ===== */
+:root[data-theme="light"] .card { --band: #FFFFFF; --bandfg: #0A1628; background: #FFFFFF; color: #0A1628; border-color: var(--line); box-shadow: 0 14px 36px rgba(15, 40, 80, .12); }
+:root[data-theme="light"] .card p[style*="94A3B8"] { color: var(--muted) !important; }
+:root[data-theme="light"] .card ul { color: var(--muted); }
+:root[data-theme="light"] .card .precio, :root[data-theme="light"] .card #total { color: var(--lamp); }
+:root[data-theme="light"] .card .btn { background: var(--lamp-bright); border-color: var(--lamp-bright); color: #1A1200; box-shadow: 0 4px 20px rgba(245, 168, 0, .30); }
+:root[data-theme="light"] .card .field input, :root[data-theme="light"] .card .field textarea { background: #F4F8FC; border-color: rgba(10, 22, 40, .25); color: #0A1628; }
+:root[data-theme="light"] .card .priv { color: var(--muted); }
+:root[data-theme="light"] .card .statusMsg.ok { color: var(--ok); }
+:root[data-theme="light"] .card .statusMsg.err { color: var(--err); }
+:root[data-theme="light"] .card .cant button:hover { color: #fff; }
+:root[data-theme="light"] .card a { color: var(--accent); }
+/* ===== fin tarjetas preventa ===== */
+
+/* ===== accesibilidad: contraste y foco ===== */
+:root[data-theme="light"] { --accent: #145592; --lamp: #86380A; --muted: #3F4E63; }
+.priv { color: var(--muted); }
+p a, li a, label a, details a, .priv a { color: var(--accent); }
+:root[data-theme="dark"] p a, :root[data-theme="dark"] li a, :root[data-theme="dark"] label a, :root[data-theme="dark"] details a { color: #7CC4F5; }
+.tabla:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+/* enlaces del pie legibles en ambos temas */
+footer a { color: var(--accent); }
+:root[data-theme="dark"] footer a { color: #7CC4F5; }
+/* ===== fin accesibilidad ===== */
+</style>
+</head>
+<body>
+
+<div class="techBg" aria-hidden="true"></div>
+<div class="ambientGlow" aria-hidden="true"></div>
+
+<a class="skip" href="#demo">Saltar a la prueba de sonido</a>
+
+<header>
+  <div class="wrap topBar">
+    <span class="brand"><span class="brandDot" aria-hidden="true"></span>GUÍA</span>
+    <nav class="navLinks" aria-label="Secciones principales">
+      <a href="#demo">Simulador</a>
+      <a href="#arquitectura">Tecnología</a>
+      <a href="#metricas">YOLOv8s</a>
+      <a href="#entrenamiento">Entrenamiento</a>
+      <a href="#prototipo">Prototipo</a>
+      <a href="#precio">Preventa</a>
+    </nav>
+    <div class="topControls">
+      <button type="button" class="chipBtn" id="toggleTema" aria-pressed="true">Modo claro</button>
+    </div>
+  </div>
+</header>
+
+<main id="contenido">
+
+<section class="hero">
+  <div class="wrap heroGrid">
+    <div>
+      <span class="tag" aria-hidden="true">// VISIÓN ARTIFICIAL ASISTIVA</span>
+      <h1><span class="gradText">Lentes que te dicen qué hay en tu camino</span></h1>
+      <p class="lead">Unos lentes con cámara que reconocen postes, banquetas rotas, ramas y árboles, y te avisan con pitidos distintos para cada uno, sin tapar tus oídos.</p>
+      <p>Funciona con una cámara ESP32-CAM y una red neuronal YOLOv8s entrenada en 5 clases urbanas.</p>
+      <p>Prototipo académico desarrollado para explorar una ayuda de bajo costo para la autonomía y movilidad de personas con discapacidad visual. Es un complemento, no sustituye al bastón blanco ni al perro guía.</p>
+      <div class="btnGroup">
+        <a class="btn" href="#demo">Escuchar un aviso</a>
+        <a class="btn alt" href="#precio">Apartar prototipo</a>
+      </div>
+    </div>
+
+    <div class="hudCard" aria-hidden="true">
+      <div class="hudTop">
+        <span>ESP32-CAM // ILUSTRACIÓN</span>
+        <span>MODELO: YOLOv8s (5 CLASES)</span>
+      </div>
+      <div class="visual">
+        <div class="scanLine"></div>
+        <span class="ring"></span><span class="ring"></span><span class="ring"></span>
+        <svg viewBox="0 0 200 90">
+          <g fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="12" y="22" width="68" height="46" rx="16"/>
+            <rect x="120" y="22" width="68" height="46" rx="16"/>
+            <path d="M80 40q20-14 40 0M12 36L2 28M188 36l10-8"/>
+          </g>
+          <circle cx="100" cy="30" r="7" fill="#FFB400"/>
+        </svg>
+      </div>
+      <div class="hudSpecs">
+        <div><strong>5 Clases</strong><span>Detección Urbana</span></div>
+        <div><strong>4 Patrones</strong><span>1 a 4 pitidos</span></div>
+        <div><strong>Oído Libre</strong><span>Alerta Buzzer</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="demo" class="band">
+  <div class="wrap">
+    <div class="demoHeader">
+      <span class="tag" aria-hidden="true" style="color:var(--lamp-bright);border-color:rgba(255,180,0,.3);margin-bottom:0">// SIMULADOR ACÚSTICO EN VIVO</span>
+      <button type="button" class="voiceToggle" id="toggleVoz" aria-pressed="true">Voz explicativa: Activada</button>
+    </div>
+    <h2 style="margin-top:1rem">Así suena un aviso</h2>
+    <p>Cada tipo de obstáculo tiene su propio patrón de pitidos. En esta demo, una voz lee además el nombre del obstáculo para que entiendas el patrón; los lentes reales solo emiten los pitidos. Elige una categoría para escucharlo:</p>
+    <div class="demoBox">
+      <div class="demoControls" role="group" aria-label="Simulador de alertas de obstáculos">
+        <button type="button" class="btn" data-n="1" data-freq="2000" data-voz="Poste detectado." data-msg="1 pitido: poste" aria-pressed="false">
+          <span>Poste</span><span class="beepBadge">1× BEEP</span>
+        </button>
+        <button type="button" class="btn" data-n="2" data-freq="2000" data-voz="Poste caído detectado." data-msg="2 pitidos: poste caído" aria-pressed="false">
+          <span>Poste caído</span><span class="beepBadge">2× BEEP</span>
+        </button>
+        <button type="button" class="btn" data-n="3" data-freq="2000" data-voz="Banqueta rota o bache detectado." data-msg="3 pitidos: bache o banqueta rota" aria-pressed="false">
+          <span>Banqueta rota</span><span class="beepBadge">3× BEEP</span>
+        </button>
+        <button type="button" class="btn" data-n="4" data-freq="2000" data-voz="Rama detectada." data-msg="4 pitidos: rama" aria-pressed="false">
+          <span>Rama</span><span class="beepBadge">4× BEEP</span>
+        </button>
+        <button type="button" class="btn" data-n="1" data-freq="1400" data-voz="Árbol o tronco detectado." data-msg="1 pitido: árbol o tronco" aria-pressed="false">
+          <span>Árbol / Tronco</span><span class="beepBadge">1× BEEP</span>
+        </button>
+      </div>
+      <div class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <p id="aviso" role="status" aria-live="polite">Toca un botón para escuchar el aviso.</p>
+    </div>
+  </div>
+</section>
+
+<section id="arquitectura">
+  <div class="wrap">
+    <span class="tag" aria-hidden="true">// FLUJO DE PROCESAMIENTO</span>
+    <h2>Cómo funciona</h2>
+    <p>Entrenamos una arquitectura YOLOv8s fusionando múltiples conjuntos de imágenes urbanas para identificar obstáculos urbanos en las imágenes de la cámara. El sistema avisa del más grande en cuadro (normalmente el más cercano); todavía no indica de qué lado está ni a qué distancia.</p>
+    <div class="cardsGrid">
+      <div class="glassCard rv">
+        <span class="stepNum">01 // CAPTURA ÓPTICA</span>
+        <h3>Visión frontal continua</h3>
+        <p>La cámara ESP32-CAM montada en el puente de los lentes observa el camino frente al usuario con lente gran angular.</p>
+      </div>
+      <div class="glassCard rv">
+        <span class="stepNum">02 // INFERENCIA Y UBICACIÓN</span>
+        <h3>Detección con YOLOv8s</h3>
+        <p>El modelo clasifica 5 tipos de obstáculos en milisegundos, y elige el más grande en cuadro como el más cercano. Antes de avisar, descarta personas y exige varios cuadros seguidos para evitar falsas alarmas.</p>
+      </div>
+      <div class="glassCard rv">
+        <span class="stepNum">03 // ALERTA SONORA</span>
+        <h3>Codificación por pitidos</h3>
+        <p>Un mini buzzer emite 1 pitido para poste o árbol, 2 para poste caído, 3 para banqueta rota o bache y 4 para rama.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <span class="tag" aria-hidden="true">// MATRIZ DE DETECCIÓN</span>
+    <h2>Qué detecta hoy</h2>
+    <div class="tabla rv" tabindex="0" role="region" aria-label="Tabla (se desplaza horizontalmente)">
+      <table>
+        <thead><tr><th>Obstáculo</th><th>Patrón sonoro</th><th>mAP50</th><th>Estado</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Árbol / Tronco en banqueta</strong></td><td class="mono">1 pitido</td><td class="mono">88.3%</td><td><span class="pill ok">Mejor resultado</span></td></tr>
+          <tr><td><strong>Banqueta rota o bache</strong></td><td class="mono">3 pitidos</td><td class="mono">72.3%</td><td><span class="pill ok">En pruebas</span></td></tr>
+          <tr><td><strong>Rama de árbol</strong></td><td class="mono">4 pitidos</td><td class="mono">61.1%</td><td><span class="pill ok">En pruebas</span></td></tr>
+          <tr><td><strong>Poste</strong></td><td class="mono">1 pitido</td><td class="mono">55.4%</td><td><span class="pill warn">En pruebas</span></td></tr>
+          <tr><td><strong>Poste caído o inclinado</strong></td><td class="mono">2 pitidos</td><td class="mono">52.4%</td><td><span class="pill warn">El más débil</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="margin-top:1rem">mAP50 es una medida de 0 a 100% de qué tan bien el modelo encuentra y ubica cada clase en las imágenes de validación. Todavía es un prototipo: ninguna clase se considera garantizada.</p>
+  </div>
+</section>
+
+<section id="metricas">
+  <div class="wrap">
+    <span class="tag" aria-hidden="true">// TELEMETRÍA DEL MODELO YOLOv8s</span>
+    <h2>Lo que hemos medido</h2>
+    <p>Evaluamos nuestro modelo fusionado de 5 clases sobre <strong>413 imágenes de validación (770 instancias)</strong> y además hicimos pruebas preliminares con fotografías propias de calles y banquetas. Esas pruebas usaron una muestra pequeña, así que aún no las presentamos como una cifra definitiva.</p>
+    <div class="cardsGrid">
+      <div class="glassCard rv">
+        <span class="stepNum">PRECISIÓN BOX(P)</span>
+        <div class="metricVal">81.2%</div>
+        <div class="barTrack"><div class="barFill" style="--target-w:81.2%"></div></div>
+        <p>En validación, aproximadamente 4 de cada 5 detecciones coinciden con un obstáculo etiquetado. En la calle puede variar.</p>
+      </div>
+      <div class="glassCard rv">
+        <span class="stepNum">mAP50 GLOBAL</span>
+        <div class="metricVal">65.9%</div>
+        <div class="barTrack"><div class="barFill" style="--target-w:65.9%"></div></div>
+        <p>Mejoró casi 10 puntos respecto a la primera versión tras fusionar varios conjuntos de imágenes urbanas.</p>
+      </div>
+      <div class="glassCard rv">
+        <span class="stepNum">RECALL (OBSTÁCULOS ENCONTRADOS)</span>
+        <div class="metricVal">60.9%</div>
+        <div class="barTrack"><div class="barFill" style="--target-w:60.9%"></div></div>
+        <p>Recall: de cada 10 obstáculos etiquetados, el modelo encuentra unos 6. La inferencia tomó <strong>4.8 ms</strong> por cuadro en la GPU de Google Colab; en la laptop de la demo y con la transmisión por WiFi la respuesta es más lenta.</p>
+      </div>
+    </div>
+
+    <div class="classChips rv" aria-label="Rendimiento mAP50 por categoría">
+      <span class="classChip">Árbol: <strong>88.3%</strong></span>
+      <span class="classChip">Banqueta rota: <strong>72.3%</strong></span>
+      <span class="classChip">Rama: <strong>61.1%</strong></span>
+      <span class="classChip">Poste: <strong>55.4%</strong></span>
+      <span class="classChip">Poste caído: <strong>52.4%</strong></span>
+    </div>
+
+    <p style="margin-top:1.25rem">GUÍA funciona como un complemento inteligente y no reemplaza al bastón blanco. Seguimos recolectando fotografías locales para incrementar la cobertura en condiciones de poca luz.</p>
+  </div>
+</section>
+
+<section id="entrenamiento">
+  <div class="wrap">
+    <span class="tag" aria-hidden="true">// TRANSPARENCIA TÉCNICA</span>
+    <h2>Cómo lo entrenamos</h2>
+    <p>Partimos de YOLOv8, una red neuronal ya preentrenada, y la reentrenamos con imágenes etiquetadas de postes, banquetas rotas, ramas y árboles (transfer learning). Probamos varias configuraciones para ver cuál rendía mejor sobre las mismas imágenes de validación:</p>
+    <div class="tabla rv" tabindex="0" role="region" aria-label="Tabla (se desplaza horizontalmente)">
+      <table>
+        <thead><tr><th>Modelo</th><th>Épocas</th><th>Precisión</th><th>Recall</th><th>mAP50</th><th>mAP50-95</th></tr></thead>
+        <tbody>
+          <tr><td><strong>YOLOv8n</strong></td><td class="mono">30</td><td class="mono">81.2%</td><td class="mono">49.4%</td><td class="mono">54.7%</td><td class="mono">35.0%</td></tr>
+          <tr><td><strong>YOLOv8s</strong></td><td class="mono">100</td><td class="mono">84.8%</td><td class="mono">53.2%</td><td class="mono">56.1%</td><td class="mono">37.6%</td></tr>
+          <tr><td><strong>YOLOv8s + fondos sin obstáculos</strong></td><td class="mono">100</td><td class="mono">81.1%</td><td class="mono">50.8%</td><td class="mono">53.8%</td><td class="mono">36.7%</td></tr>
+          <tr><td><strong>YOLOv8s</strong></td><td class="mono">300 (paró en 286)</td><td class="mono">79.4%</td><td class="mono">53.1%</td><td class="mono">54.3%</td><td class="mono">37.9%</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="margin-top:1rem"><strong>Lo que aprendimos:</strong> entrenar más tiempo no mejoró el resultado. Con 300 épocas el modelo se detuvo solo, sin ganar frente a 100. Lo que limita al modelo son los datos, no las épocas. Por eso fusionamos más conjuntos de imágenes urbanas y llegamos al modelo final de 5 clases (mAP50 de 65.9%).</p>
+    <p class="priv" style="max-width:none">Esta comparación se hizo con la primera versión del conjunto de imágenes. El modelo final de 5 clases usa datos fusionados y se evaluó aparte, con 413 imágenes de validación (770 instancias).</p>
+  </div>
+</section>
+
+<section id="errores">
+  <div class="wrap">
+    <span class="tag" aria-hidden="true">// LO QUE FALLÓ Y LO QUE AÚN FALLA</span>
+    <h2>Un error que encontramos y corregimos</h2>
+    <p>Al probar el modelo con la cámara en vivo, detectaba a una persona de pie como <strong>poste caído</strong>, y en otra prueba confundió una cara en primer plano con un obstáculo. Una silueta alargada se parece a un poste visto de lado, y el modelo no tenía ejemplos de personas como negativos.</p>
+    <div class="cardsGrid">
+      <div class="glassCard rv">
+        <span class="stepNum">CORRECCIÓN 01</span>
+        <h3>Filtro de personas</h3>
+        <p>Un segundo modelo (YOLOv8n) detecta personas. Si un obstáculo queda en más de la mitad dentro de una persona, se ignora.</p>
+      </div>
+      <div class="glassCard rv">
+        <span class="stepNum">CORRECCIÓN 02</span>
+        <h3>Más exigencia donde se confunde</h3>
+        <p>Poste caído solo se avisa con 80% de confianza, frente a 50% de las demás clases. También se descartan cuadros que cubren casi toda la imagen.</p>
+      </div>
+      <div class="glassCard rv">
+        <span class="stepNum">CORRECCIÓN 03</span>
+        <h3>Confirmación</h3>
+        <p>El obstáculo debe aparecer en 3 cuadros seguidos y pasan al menos 2.5 segundos entre avisos, para no saturar al usuario.</p>
+      </div>
+    </div>
+    <h3 style="margin-top:2rem">Lo que todavía falla</h3>
+    <ul>
+      <li>Poste caído es la clase más débil (mAP50 de 52.4%) y puede seguir confundiéndose con otros objetos alargados.</li>
+      <li>El filtro de personas no es perfecto: si el segundo modelo no detecta a la persona, el error puede volver a aparecer.</li>
+      <li>Un solo buzzer indica el tipo de obstáculo, pero no el lado ni la distancia.</li>
+      <li>No lo hemos probado con poca luz ni de noche.</li>
+      <li>La respuesta depende de la red WiFi y de una laptop; la cámara transmite a un solo equipo a la vez.</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <span class="tag" aria-hidden="true">// ESPECIFICACIONES DE HARDWARE</span>
+    <h2>Qué lleva</h2>
+    <div class="cardsGrid">
+      <div class="glassCard rv">
+        <span class="stepNum">ÓPTICA</span>
+        <h3>ESP32-CAM Gran Angular</h3>
+        <p>Integrada discretamente en la montura de los lentes para cubrir el ángulo frontal de marcha.</p>
+      </div>
+      <div class="glassCard rv">
+        <span class="stepNum">ENERGÍA</span>
+        <h3>Power Bank de 5 V</h3>
+        <p>Se lleva en el bolsillo para mantener los lentes ligeros y evitar baterías junto a la cabeza.</p>
+      </div>
+      <div class="glassCard rv">
+        <span class="stepNum">AUDIO ABIERTO</span>
+        <h3>Mini Buzzer de Audio Abierto</h3>
+        <p>Emite los patrones de alerta sin tapar los oídos, permitiendo seguir escuchando el entorno de la calle.</p>
+      </div>
+    </div>
+    <p style="margin-top:1.25rem">Hoy la cámara transmite por WiFi a una laptop que corre el modelo y le ordena al buzzer cuántos pitidos emitir. El umbral de confianza es de 0.5, y de 0.8 para poste caído. El siguiente paso es migrarlo a cómputo embebido portátil para no depender de la laptop.</p>
+  </div>
+</section>
+
+<section id="prototipo">
+  <div class="wrap">
+    <span class="tag" aria-hidden="true">// PROTOTIPO</span>
+    <h2>Modelo 3D del prototipo</h2>
+    <p>Diseño de la patilla con riel: el módulo de la cámara se desliza y se puede cambiar sin tocar el cableado, que va por dentro. Arrastra para girar, rueda o pellizca para acercar. <strong>Es un diseño en desarrollo</strong>, todavía no es el producto final.</p>
+    <div id="visor3d" class="glassCard" style="height:380px;position:relative;overflow:hidden;padding:0" role="img" aria-label="Modelo 3D interactivo de la patilla de los lentes GUÍA con el soporte de la cámara">
+      <p id="visor3dMsg" style="position:absolute;inset:0;display:grid;place-items:center;margin:0;color:var(--muted)">Cargando modelo 3D…</p>
+    </div>
+    <div style="display:flex;gap:.8rem;align-items:center;flex-wrap:wrap;margin-top:.8rem">
+      <button type="button" class="chipBtn" id="animBtn" aria-pressed="true">Pausar animación</button>
+      <label style="display:flex;gap:.6rem;align-items:center;flex:1;min-width:14rem;font-size:.9rem;color:var(--muted)">Juntar
+        <input type="range" id="animSlider" min="0" max="100" value="0" aria-label="Juntar o separar el soporte de la patilla" style="flex:1">
+        Separar</label>
+    </div>
+    <p style="font-size:.85rem;color:var(--muted);margin-top:.6rem">Gris: patilla · Naranja: riel macho (incluido en la patilla) · Verde transparente: soporte con su canal hembra · Amarillo: tapa. El soporte se desliza por el riel para cambiar el módulo sin tocar el cableado.</p>
+  </div>
+</section>
+
+<section id="precio">
+  <div class="wrap">
+    <span class="tag" aria-hidden="true">// RESERVA DE PROTOTIPO</span>
+    <h2>Precio de preventa</h2>
+    <div class="precioGrid">
+      <div class="card rv">
+        <p style="margin:0;color:#94A3B8">Cada unidad</p>
+        <p class="precio">$1,449 MXN</p>
+        <p>Precio estimado de preventa. Puede cambiar antes de la entrega.</p>
+        <ul>
+          <li>Lentes con cámara ESP32-CAM gran angular</li>
+          <li>Power bank de 5 V y cables</li>
+          <li>Mini buzzer con patrones de pitidos para 5 obstáculos</li>
+          <li>Carcasa ligera impresa en 3D</li>
+        </ul>
+        <p style="color:#94A3B8;font-size:.98rem">En esta versión de prueba, el procesamiento corre en tu laptop.</p>
+      </div>
+
+      <div class="card rv">
+        <h3>Aparta tu unidad</h3>
+        <div class="cant">
+          <button type="button" id="menos" aria-label="Quitar una unidad">−</button>
+          <output id="cant" aria-live="polite">1</output>
+          <button type="button" id="mas" aria-label="Agregar una unidad">+</button>
+          <span>Total: <strong id="total">$1,449 MXN</strong></span>
+        </div>
+
+        <form id="formPedido" class="formGrid" novalidate>
+          <div class="field">
+            <label for="pedNombre">Nombre completo</label>
+            <input type="text" id="pedNombre" name="nombre" required maxlength="100" autocomplete="name" placeholder="Ej. María López">
+          </div>
+          <div class="field">
+            <label for="pedContacto">Correo electrónico o WhatsApp</label>
+            <input type="text" id="pedContacto" name="contacto" required maxlength="120" autocomplete="email" placeholder="correo@ejemplo.com o 33 1234 5678">
+          </div>
+          <div class="field">
+            <label for="pedNota">Notas adicionales (opcional)</label>
+            <input type="text" id="pedNota" name="nota" maxlength="200" placeholder="Ej. Ciudad, uso personal o institución">
+          </div>
+          <div class="trampa" aria-hidden="true">
+            <label for="pedWeb">No llenar este campo</label>
+            <input type="text" id="pedWeb" name="sitio_web" tabindex="-1" autocomplete="off">
+          </div>
+          <div>
+            <label class="chk"><input type="checkbox" id="pedAcepto"> He leído el <a href="#legal">aviso de privacidad y los términos y condiciones</a>.</label>
+          </div>
+          <p class="priv">Es una preventa <strong>sin pago</strong>: no te cobramos nada ahora. Usamos tu nombre y tu contacto solo para confirmar tu apartado y avisarte sobre GUÍA. No los compartimos con nadie. Para que los borremos, escríbenos desde el formulario de contacto.</p>
+          <button type="submit" class="btn">Registrar apartado</button>
+          <p id="pedStatus" class="statusMsg" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <span class="tag" aria-hidden="true">// SOPORTE Y DUDAS</span>
+    <h2>Preguntas frecuentes</h2>
+    <details><summary>¿Reemplaza al bastón o al perro guía?</summary><p>No. Es un complemento que avisa de obstáculos a nivel de suelo y altura media; no garantiza detectarlos todos.</p></details>
+    <details><summary>¿Me dice de qué lado está el obstáculo?</summary><p>No. Con un solo buzzer, el aviso indica el tipo de obstáculo (1 a 4 pitidos) pero no su lado ni su distancia. Es una limitación actual del prototipo.</p></details>
+    <details><summary>¿Funciona de noche?</summary><p>Todavía no lo hemos probado con poca luz. La cámara necesita iluminación ambiental adecuada para reconocer bien.</p></details>
+    <details><summary>¿Cuánto cuesta?</summary><p>El precio de preventa estimado es de $1,449 MXN por unidad. Es un prototipo y puede cambiar antes de la entrega.</p></details>
+  </div>
+</section>
+
+<section id="contacto" class="band">
+  <div class="wrap">
+    <span class="tag" aria-hidden="true" style="color:var(--lamp-bright);border-color:rgba(255,180,0,.3)">// COLABORACIÓN ABIERTA</span>
+    <h2>Quiero saber más o colaborar</h2>
+    <p>Si quieres probar el prototipo, dar opinión o aportar fotografías de calles y banquetas para entrenar el modelo, déjanos tus datos.</p>
+    <form id="formContacto" class="formGrid" style="max-width:34rem" novalidate>
+      <div class="field">
+        <label for="conNombre">Tu nombre</label>
+        <input type="text" id="conNombre" name="nombre" required maxlength="100" autocomplete="name">
+      </div>
+      <div class="field">
+        <label for="conCorreo">Tu correo o teléfono</label>
+        <input type="text" id="conCorreo" name="contacto" required maxlength="120" autocomplete="email">
+      </div>
+      <div class="field">
+        <label for="conMensaje">¿Cómo te gustaría participar?</label>
+        <textarea id="conMensaje" name="mensaje" rows="3" required maxlength="1000" placeholder="Quiero probar el prototipo, aportar fotos de obstáculos, etc."></textarea>
+      </div>
+      <div class="trampa" aria-hidden="true">
+        <label for="conWeb">No llenar este campo</label>
+        <input type="text" id="conWeb" name="sitio_web" tabindex="-1" autocomplete="off">
+      </div>
+      <div>
+        <label class="chk"><input type="checkbox" id="conAcepto"> He leído el <a href="#legal">aviso de privacidad y los términos y condiciones</a>.</label>
+      </div>
+      <p class="priv">Usamos tu nombre, tu contacto y tu mensaje solo para responderte y para organizar la colaboración en GUÍA. No los compartimos con nadie. Para que los borremos, escríbenos por este mismo formulario.</p>
+      <div>
+        <button type="submit" class="btn" style="background:var(--lamp-bright);border-color:var(--lamp-bright);color:#060B16">Enviar mensaje</button>
+      </div>
+      <p id="conStatus" class="statusMsg" role="status" aria-live="polite"></p>
+    </form>
+  </div>
+</section>
+
+<section id="legal">
+  <div class="wrap">
+    <span class="tag" aria-hidden="true">// LEGAL</span>
+    <h2>Aviso de privacidad y términos y condiciones</h2>
+    <p class="priv" style="max-width:none">Última actualización: 23 de noviembre de 2026. Este sitio presenta un proyecto académico; los textos son un modelo informativo y no constituyen asesoría legal.</p>
+
+    <h3 id="privacidad" style="margin-top:1.5rem">Aviso de privacidad</h3>
+    <details open><summary>Quién es responsable de tus datos</summary><p>El equipo del proyecto GUÍA, desarrollado por un estudiante de Ingeniería en Computación de la UTEG, en Guadalajara, Jalisco, México. Puedes contactarnos desde el formulario de este sitio.</p></details>
+    <details><summary>Qué datos recabamos</summary><p>En el formulario de apartado: nombre, correo o WhatsApp, cantidad de unidades, total estimado y una nota opcional. En el formulario de contacto: nombre, correo o teléfono y tu mensaje. No pedimos datos sensibles, de pago ni bancarios.</p></details>
+    <details><summary>Para qué los usamos</summary><p>Solo para confirmar tu apartado, responder tu mensaje, avisarte sobre el avance de GUÍA y organizar la colaboración. No los vendemos ni los compartimos con terceros para publicidad.</p></details>
+    <details><summary>Dónde se guardan</summary><p>Los datos se almacenan en Supabase, un proveedor de base de datos en la nube cuyos servidores pueden estar fuera de México. El acceso a la base está limitado a quien administra el proyecto.</p></details>
+    <details><summary>Cuánto tiempo los conservamos</summary><p>Mientras dure la preventa y el proyecto académico, o hasta que pidas su eliminación.</p></details>
+    <details><summary>Tus derechos (ARCO)</summary><p>Puedes solicitar acceso, rectificación, cancelación u oposición al uso de tus datos, y revocar tu consentimiento, escribiéndonos desde el formulario de contacto con tu nombre y el dato por el que te registraste.</p></details>
+    <details><summary>Cookies y almacenamiento local</summary><p>El sitio no usa cookies de rastreo ni publicidad. Solo guarda en tu navegador la preferencia de modo claro u oscuro. Cargamos una librería de jsDelivr (CDN) para conectar el formulario con la base de datos.</p></details>
+    <details><summary>Cambios al aviso</summary><p>Cualquier cambio se publicará en esta misma página con su fecha de actualización.</p></details>
+
+    <h3 id="terminos" style="margin-top:1.5rem">Términos y condiciones</h3>
+    <details open><summary>1. Naturaleza del proyecto</summary><p>GUÍA es un prototipo académico. No es un dispositivo médico ni un producto certificado, y no está terminado para venta comercial.</p></details>
+    <details><summary>2. Es un complemento, no una garantía de seguridad</summary><p>GUÍA no sustituye al bastón blanco, al perro guía ni a otras ayudas de movilidad. Puede no detectar obstáculos, detectarlos tarde o emitir falsas alarmas. No debe usarse como única forma de orientación, y su uso en la calle es bajo responsabilidad de quien lo usa. Los resultados presentados se midieron en pruebas controladas y pueden variar.</p></details>
+    <details><summary>3. Preventa sin pago</summary><p>Apartar una unidad es solo registrar tu interés: no se cobra nada y no genera obligación de compra ni de entrega. El precio de $1,449 MXN es estimado y puede cambiar. Antes de cualquier pago te informaremos las condiciones finales, el plazo de entrega y las garantías.</p></details>
+    <details><summary>4. Disponibilidad</summary><p>Las unidades dependen de la disponibilidad de componentes y de que el proyecto avance. Podemos modificar, posponer o cancelar la preventa, y te avisaríamos con los datos que nos diste.</p></details>
+    <details><summary>5. Uso del sitio</summary><p>Te pedimos datos verdaderos y un uso de buena fe. No uses los formularios para enviar spam, contenido ofensivo ni datos de otras personas sin su permiso.</p></details>
+    <details><summary>6. Propiedad intelectual</summary><p>Los textos, el diseño del sitio y el código del proyecto pertenecen al equipo de GUÍA, salvo las herramientas y conjuntos de datos de terceros, que conservan sus propias licencias.</p></details>
+    <details><summary>7. Legislación aplicable</summary><p>Estos términos se rigen por las leyes de México. Para cualquier controversia, las partes se someten a los tribunales competentes de Guadalajara, Jalisco.</p></details>
+  </div>
+</section>
+
+</main>
+<footer>
+  <div class="wrap">Proyecto académico de Ingeniería en Computación, UTEG. · <a href="#privacidad">Aviso de privacidad</a> · <a href="#terminos">Términos y condiciones</a></div>
+</footer>
+
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function(){
+  /* =========================================================
+     1. CONFIGURACIÓN DE SUPABASE
+     ========================================================= */
+  var SUPABASE_URL = 'https://zmyhgholzaibnplitnmw.supabase.co';
+  var SUPABASE_ANON_KEY = 'sb_publishable_sKsn_fhpFYB6UNpQo9jzEw_MArluelc';
+  function getDB() {
+    if (SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase) {
+      return window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    }
+    return null;
+  }
+
+  /* =========================================================
+     2. TEMA CLARO / OSCURO
+     ========================================================= */
+  var root = document.documentElement;
+  var btnTema = document.getElementById('toggleTema');
+
+  function actualizarBtnTema() {
+    var esOscuro = root.getAttribute('data-theme') === 'dark';
+    btnTema.setAttribute('aria-pressed', esOscuro ? 'true' : 'false');
+    btnTema.textContent = esOscuro ? 'Modo claro' : 'Modo oscuro';
+  }
+  actualizarBtnTema();
+
+  btnTema.addEventListener('click', function() {
+    var esOscuro = btnTema.getAttribute('aria-pressed') === 'true';
+    var nuevo = esOscuro ? 'light' : 'dark';
+    root.setAttribute('data-theme', nuevo);
+    try { localStorage.setItem('guia-theme', nuevo); } catch(e) {}
+    actualizarBtnTema();
+  });
+
+  /* =========================================================
+     3. SIMULADOR DE PITIDOS + VOZ EXPLICATIVA
+     ========================================================= */
+  var aviso = document.getElementById('aviso');
+  var ctx = null;
+  var timersPitidos = [];
+  var dots = document.querySelectorAll('.dots i');
+  var demoBtns = document.querySelectorAll('.demoControls button[data-msg]');
+  var btnVoz = document.getElementById('toggleVoz');
+  var vozActiva = true;
+  var vozElegida = null;
+
+  function cargarVoz() {
+    if (!('speechSynthesis' in window)) return;
+    var voces = window.speechSynthesis.getVoices();
+    if (!voces.length) return;
+
+    // Prioriza voces naturales en español (ej. Jorge, Álvaro, Alonso en Edge/Chrome)
+    vozElegida =
+      voces.find(function(v) {
+        return /es-(MX|ES|US)/i.test(v.lang) && /(Jorge|Alvaro|Álvaro|Alonso|Pablo|Raul|Raúl|Male|Natural)/i.test(v.name);
+      }) ||
+      voces.find(function(v) { return /es-(MX|ES|US)/i.test(v.lang); }) ||
+      voces[0];
+  }
+
+  if ('speechSynthesis' in window) {
+    cargarVoz();
+    window.speechSynthesis.onvoiceschanged = cargarVoz;
+  }
+
+  btnVoz.addEventListener('click', function() {
+    vozActiva = !vozActiva;
+    btnVoz.setAttribute('aria-pressed', vozActiva ? 'true' : 'false');
+    btnVoz.textContent = vozActiva ? 'Voz explicativa: Activada' : 'Voz explicativa: Silenciada';
+    if (!vozActiva && 'speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+    }
+  });
+
+  function hablar(texto) {
+    if (!vozActiva || !('speechSynthesis' in window) || !texto) return;
+    try {
+      window.speechSynthesis.cancel();
+      if (!vozElegida) cargarVoz();
+
+      var u = new SpeechSynthesisUtterance(texto);
+      if (vozElegida) u.voice = vozElegida;
+      u.lang = vozElegida ? vozElegida.lang : 'es-MX';
+      u.pitch = 1;
+      u.rate = 0.98;
+      window.speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+
+  function pitar(k, freq, textoVoz) {
+    freq = freq || 2000;
+    try {
+      var AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      if (!ctx) ctx = new AudioCtx();
+
+      timersPitidos.forEach(function(id) { clearTimeout(id); });
+      timersPitidos = [];
+      dots.forEach(function(d) { d.classList.remove('on'); });
+
+      var lanzar = function() {
+        var base = ctx.currentTime + 0.03;
+        for (var i = 0; i < k; i++) {
+          (function(idx) {
+            var t0 = base + idx * 0.32;
+            var o = ctx.createOscillator();
+            var g = ctx.createGain();
+            o.type = 'square';
+            o.frequency.setValueAtTime(freq, t0);
+
+            g.gain.setValueAtTime(0.0001, t0);
+            g.gain.linearRampToValueAtTime(0.18, t0 + 0.015);
+            g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.18);
+
+            o.connect(g);
+            g.connect(ctx.destination);
+            o.start(t0);
+            o.stop(t0 + 0.2);
+
+            var tidOn = setTimeout(function() {
+              if (dots[idx]) dots[idx].classList.add('on');
+            }, idx * 320 + 30);
+
+            var tidOff = setTimeout(function() {
+              if (dots[idx]) dots[idx].classList.remove('on');
+            }, idx * 320 + 210);
+
+            timersPitidos.push(tidOn, tidOff);
+          })(i);
+        }
+
+        if (textoVoz) {
+          var tidVoz = setTimeout(function() {
+            hablar(textoVoz);
+          }, k * 320 + 80);
+          timersPitidos.push(tidVoz);
+        }
+      };
+
+      if (ctx.state === 'suspended') {
+        ctx.resume().then(lanzar);
+      } else {
+        lanzar();
+      }
+    } catch (e) {}
+  }
+
+  demoBtns.forEach(function(b) {
+    b.addEventListener('click', function() {
+      demoBtns.forEach(function(btn) { btn.setAttribute('aria-pressed', 'false'); });
+      b.setAttribute('aria-pressed', 'true');
+
+      var t = b.getAttribute('data-msg');
+      var k = parseInt(b.getAttribute('data-n'), 10);
+      var f = parseInt(b.getAttribute('data-freq'), 10) || 2000;
+      var v = b.getAttribute('data-voz');
+
+      aviso.classList.add('cambia');
+      setTimeout(function() {
+        aviso.textContent = t;
+        aviso.classList.remove('cambia');
+      }, 140);
+
+      pitar(k, f, v);
+    });
+  });
+
+  /* =========================================================
+     4. ANIMACIONES DE ENTRADA Y BARRAS DE TELEMETRÍA
+     ========================================================= */
+  var rv = document.querySelectorAll('.rv');
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function(es) {
+      es.forEach(function(e) {
+        if (e.isIntersecting) {
+          e.target.classList.add('in');
+          io.unobserve(e.target);
+        }
+      });
+    }, { threshold: .15 });
+    rv.forEach(function(el) { io.observe(el); });
+  } else {
+    rv.forEach(function(el) { el.classList.add('in'); });
+  }
+
+  /* =========================================================
+     5. CALCULADORA DE UNIDADES Y FORMULARIOS (SUPABASE)
+     ========================================================= */
+  var n = 1, P = 1449;
+  var cant = document.getElementById('cant'), tot = document.getElementById('total');
+  function fmt(x) { return '$' + x.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',') + ' MXN'; }
+  function act() {
+    cant.textContent = n;
+    tot.textContent = fmt(n * P);
+  }
+  document.getElementById('mas').addEventListener('click', function() { if (n < 10) { n++; act(); } });
+  document.getElementById('menos').addEventListener('click', function() { if (n > 1) { n--; act(); } });
+  act();
+
+  var T0 = Date.now();
+  var reContacto = /^(?:[^@\s]+@[^@\s]+\.[^@\s]+|[+()\d\s-]{8,20})$/;
+  var MSG_ERR = 'No pudimos guardarlo en este momento. Inténtalo de nuevo en unos minutos.';
+
+  async function guardar(tabla, registro) {
+    var db = getDB();
+    if (!db) return false;
+    try {
+      var res = await db.from(tabla).insert([registro]);
+      return !res.error;
+    } catch (err) {
+      return false;
+    }
+  }
+
+  function estado(el, clase, texto, focoEl) {
+    el.className = 'statusMsg' + (clase ? ' ' + clase : '');
+    el.textContent = texto;
+    if (focoEl) focoEl.focus();
+  }
+
+  // Apartado de preventa -> tabla 'apartados'
+  var formPedido = document.getElementById('formPedido');
+  var pedStatus = document.getElementById('pedStatus');
+  formPedido.addEventListener('submit', async function(e) {
+    e.preventDefault();
+
+    if (document.getElementById('pedWeb').value) {
+      estado(pedStatus, 'ok', '¡Listo! Recibimos tu solicitud.');
+      formPedido.reset();
+      return;
+    }
+
+    var elNombre = document.getElementById('pedNombre');
+    var elContacto = document.getElementById('pedContacto');
+    var elAcepto = document.getElementById('pedAcepto');
+    var nombre = elNombre.value.trim();
+    var contacto = elContacto.value.trim();
+    var nota = document.getElementById('pedNota').value.trim().slice(0, 200);
+
+    if (nombre.length < 2 || nombre.length > 100) {
+      estado(pedStatus, 'err', 'Escribe tu nombre completo.', elNombre);
+      return;
+    }
+    if (contacto.length > 120 || !reContacto.test(contacto)) {
+      estado(pedStatus, 'err', 'Escribe un correo válido o un número de WhatsApp.', elContacto);
+      return;
+    }
+    if (!elAcepto.checked) {
+      estado(pedStatus, 'err', 'Marca que leíste el aviso de privacidad.', elAcepto);
+      return;
+    }
+    if (Date.now() - T0 < 3000) {
+      estado(pedStatus, 'err', 'Un momento, inténtalo de nuevo.');
+      return;
+    }
+
+    var btn = formPedido.querySelector('button[type="submit"]');
+    btn.disabled = true;
+    estado(pedStatus, '', 'Guardando apartado...');
+
+    var ok = await guardar('apartados', {
+      nombre: nombre,
+      contacto: contacto,
+      unidades: n,
+      total_mxn: n * P,
+      nota: nota
+    });
+    btn.disabled = false;
+
+    if (!ok) {
+      estado(pedStatus, 'err', MSG_ERR);
+      return;
+    }
+
+    pitar(2, 1200);
+    estado(pedStatus, 'ok', '¡Apartado registrado, ' + nombre + '! Es una preventa sin pago; te contactaremos para confirmar.');
+    formPedido.reset();
+    n = 1;
+    act();
+  });
+
+  // Contacto / colaboración -> tabla 'mensajes'
+  var formContacto = document.getElementById('formContacto');
+  var conStatus = document.getElementById('conStatus');
+  formContacto.addEventListener('submit', async function(e) {
+    e.preventDefault();
+
+    if (document.getElementById('conWeb').value) {
+      estado(conStatus, 'ok', '¡Gracias! Recibimos tu mensaje.');
+      formContacto.reset();
+      return;
+    }
+
+    var elNombre = document.getElementById('conNombre');
+    var elContacto = document.getElementById('conCorreo');
+    var elMensaje = document.getElementById('conMensaje');
+    var elAcepto = document.getElementById('conAcepto');
+    var nombre = elNombre.value.trim();
+    var contacto = elContacto.value.trim();
+    var mensaje = elMensaje.value.trim();
+
+    if (nombre.length < 2 || nombre.length > 100) {
+      estado(conStatus, 'err', 'Escribe tu nombre.', elNombre);
+      return;
+    }
+    if (contacto.length > 120 || !reContacto.test(contacto)) {
+      estado(conStatus, 'err', 'Escribe un correo válido o un número de teléfono.', elContacto);
+      return;
+    }
+    if (mensaje.length < 5 || mensaje.length > 1000) {
+      estado(conStatus, 'err', 'Escribe un mensaje de entre 5 y 1000 caracteres.', elMensaje);
+      return;
+    }
+    if (!elAcepto.checked) {
+      estado(conStatus, 'err', 'Marca que leíste el aviso de privacidad.', elAcepto);
+      return;
+    }
+    if (Date.now() - T0 < 3000) {
+      estado(conStatus, 'err', 'Un momento, inténtalo de nuevo.');
+      return;
+    }
+
+    var btn = formContacto.querySelector('button[type="submit"]');
+    btn.disabled = true;
+    estado(conStatus, '', 'Enviando mensaje...');
+
+    var ok = await guardar('mensajes', { nombre: nombre, contacto: contacto, mensaje: mensaje });
+    btn.disabled = false;
+
+    if (!ok) {
+      estado(conStatus, 'err', MSG_ERR);
+      return;
+    }
+
+    pitar(2, 1200);
+    estado(conStatus, 'ok', '¡Gracias, ' + nombre + '! Recibimos tu mensaje.');
+    formContacto.reset();
+  });
+})();
+</script>
+<script>
+/* efectos-ui: microinteracciones (se desactivan con "reducir movimiento") */
+(function () {
+  var reducir = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var puntero = matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+  /* 3) botones magnéticos */
+  if (!reducir && puntero) {
+    var imanes = document.querySelectorAll('.btnGroup .btn, #precio .btn[type="submit"], #contacto .btn[type="submit"]');
+    imanes.forEach(function (b) {
+      b.classList.add('magnetico');
+      document.addEventListener('pointermove', function (e) {
+        var r = b.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+        var dx = e.clientX - cx, dy = e.clientY - cy, d = Math.hypot(dx, dy), radio = Math.max(r.width, r.height) * 0.9;
+        if (d < radio) { var f = (1 - d / radio) * 0.35; b.style.translate = (dx * f).toFixed(1) + 'px ' + (dy * f).toFixed(1) + 'px'; }
+        else if (b.style.translate) { b.style.translate = ''; }
+      }, { passive: true });
+    });
+  }
+
+  /* 4) pestaña deslizante + sección activa en el menú */
+  var nav = document.querySelector('.navLinks');
+  if (nav) {
+    var pill = document.createElement('span'); pill.className = 'navPill'; pill.setAttribute('aria-hidden', 'true'); nav.insertBefore(pill, nav.firstChild);
+    var links = [].slice.call(nav.querySelectorAll('a[href^="#"]')), actual = null;
+    function mover(a) {
+      if (!a) { pill.style.opacity = 0; return; }
+      pill.style.opacity = 1;
+      pill.style.left = (a.offsetLeft - 10) + 'px'; pill.style.top = (a.offsetTop - 4) + 'px';
+      pill.style.width = (a.offsetWidth + 20) + 'px'; pill.style.height = (a.offsetHeight + 8) + 'px';
+    }
+    function fijar(a) { actual = a; links.forEach(function (l) { l.classList.toggle('activo', l === a); }); mover(a); }
+    links.forEach(function (a) {
+      a.addEventListener('mouseenter', function () { mover(a); });
+      a.addEventListener('focus', function () { mover(a); });
+      a.addEventListener('mouseleave', function () { mover(actual); });
+      a.addEventListener('blur', function () { mover(actual); });
+    });
+    var secs = links.map(function (a) { return document.querySelector(a.getAttribute('href')); });
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (es) {
+        es.forEach(function (e) { if (e.isIntersecting) fijar(links[secs.indexOf(e.target)]); });
+      }, { rootMargin: '-35% 0px -60% 0px' });
+      secs.forEach(function (sc) { if (sc) io.observe(sc); });
+    }
+    addEventListener('resize', function () { mover(actual); });
+  }
+
+  /* 6) botón -> barra de progreso -> "✓ Enviado" (observa el 'disabled' que ya pone el formulario) */
+  function conProgreso(btn, estadoEl) {
+    if (!btn || !estadoEl) return;
+    var original = btn.textContent, timer = null, volver = null;
+    new MutationObserver(function () {
+      clearInterval(timer); clearTimeout(volver);
+      if (btn.disabled) {
+        original = btn.dataset.orig || btn.textContent; btn.dataset.orig = original;
+        btn.classList.remove('listo'); btn.classList.add('prog'); btn.textContent = 'Enviando…';
+        var p = 8; btn.style.setProperty('--p', p + '%');
+        timer = setInterval(function () { p += (88 - p) * 0.12; btn.style.setProperty('--p', p.toFixed(1) + '%'); }, 150);
+      } else {
+        var ok = estadoEl.classList.contains('ok');
+        btn.style.setProperty('--p', ok ? '100%' : '0%');
+        btn.textContent = ok ? '✓ Enviado' : 'Reintentar';
+        if (ok) btn.classList.add('listo');
+        volver = setTimeout(function () { btn.classList.remove('prog', 'listo'); btn.textContent = original; btn.style.removeProperty('--p'); }, 2400);
+      }
+    }).observe(btn, { attributes: true, attributeFilter: ['disabled'] });
+  }
+  var fp = document.getElementById('formPedido'), fc = document.getElementById('formContacto');
+  if (fp) conProgreso(fp.querySelector('button[type="submit"]'), document.getElementById('pedStatus'));
+  if (fc) conProgreso(fc.querySelector('button[type="submit"]'), document.getElementById('conStatus'));
+
+  /* 9) inclinación según la velocidad del scroll (suave, solo en las rejillas de tarjetas) */
+  if (!reducir) {
+    var rejillas = document.querySelectorAll('.cardsGrid'), ultimo = scrollY, ang = 0;
+    (function tick() {
+      var v = scrollY - ultimo; ultimo = scrollY;
+      var meta = Math.max(-2, Math.min(2, v * 0.12));
+      ang += (meta - ang) * 0.12;
+      var t = Math.abs(ang) > 0.02 ? 'skewY(' + ang.toFixed(2) + 'deg)' : '';
+      rejillas.forEach(function (g) { g.style.transform = t; });
+      requestAnimationFrame(tick);
+    })();
+  }
+})();
+</script>
+<script>
+/* acordeón fluido: anima la altura al abrir y cerrar cada <details> */
+(function () {
+  var reducir = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reducir || !('animate' in Element.prototype)) return;
+  document.querySelectorAll('details').forEach(function (d) {
+    var sum = d.querySelector('summary'), anim = null;
+    sum.addEventListener('click', function (e) {
+      e.preventDefault();
+      if (anim) { anim.cancel(); anim = null; }
+      var ini = d.offsetHeight, abrir = !d.open, fin;
+      if (abrir) {
+        d.open = true; fin = d.offsetHeight;
+        var cont = d.querySelector('summary ~ *');
+        if (cont) cont.animate([{ opacity: 0, transform: 'translateY(-8px)' }, { opacity: 1, transform: 'none' }], { duration: 420, delay: 70, easing: 'ease-out', fill: 'backwards' });
+      } else {
+        var cs = getComputedStyle(d);
+        fin = sum.offsetHeight + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) + parseFloat(cs.borderTopWidth) + parseFloat(cs.borderBottomWidth);
+      }
+      anim = d.animate({ height: [ini + 'px', fin + 'px'] }, { duration: abrir ? 460 : 340, easing: 'cubic-bezier(.22, 1, .36, 1)' });
+      anim.onfinish = function () { if (!abrir) d.open = false; anim = null; };
+      anim.oncancel = function () { anim = null; };
+    });
+  });
+})();
+</script>
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { STLLoader } from 'three/addons/loaders/STLLoader.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+const cont = document.getElementById('visor3d'), msg = document.getElementById('visor3dMsg');
+try {
+  const scene = new THREE.Scene();
+  const cam = new THREE.PerspectiveCamera(35, 1, 1, 2000);
+  const r = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  r.setPixelRatio(Math.min(devicePixelRatio, 2));
+  cont.appendChild(r.domElement); r.domElement.style.cssText = 'opacity:0;transition:opacity .8s ease';
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x445566, 1.1));
+  const d = new THREE.DirectionalLight(0xffffff, 1.4); d.position.set(80, 120, 100); scene.add(d);
+  const grupo = new THREE.Group(); scene.add(grupo);
+  const piezas = [['5_vista_patilla_sin_riel.stl', 0x9aa5b1, 1], ['6_vista_riel.stl', 0xf97316, 1], ['3_soporte_deslizable.stl', 0x2a9d8f, 0.38], ['4_tapa_soporte.stl', 0xe9c46a, 0.45]];
+  const loader = new STLLoader();
+  const cargar = u => new Promise((ok, no) => loader.load(u, ok, undefined, no));
+  const modulo = new THREE.Group();            // soporte + tapa: se mueven juntos
+  await Promise.all(piezas.map(async ([n, c, op]) => {
+    let g;
+    try { g = await cargar('modelos/' + n); } catch (_) { g = await cargar(n); }   // carpeta modelos/ o raíz del repo
+    const mesh = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: c, roughness: .55, metalness: .1, transparent: op < 1, opacity: op, depthWrite: op >= 1 }));
+    if (op < 1) mesh.renderOrder = 2;
+    (/^[56]_/.test(n) ? grupo : modulo).add(mesh);
+  }));
+  grupo.add(modulo);
+  grupo.rotation.x = -Math.PI / 2;               // el modelo usa Z como alto
+  const box = new THREE.Box3().setFromObject(grupo), ctr = box.getCenter(new THREE.Vector3());
+  grupo.position.sub(ctr);
+  cam.position.set(150, 100, 190);
+  const ctl = new OrbitControls(cam, r.domElement);
+  ctl.enableDamping = true; ctl.autoRotate = true; ctl.autoRotateSpeed = 1.2;
+  ctl.addEventListener('start', () => ctl.autoRotate = false);
+  const ajustar = () => { const w = cont.clientWidth, h = cont.clientHeight; r.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); };
+  addEventListener('resize', ajustar); ajustar();
+  msg.remove(); requestAnimationFrame(() => { r.domElement.style.opacity = 1; });
+  // --- animación: el soporte se desliza por el riel (hacia atrás, +X) y vuelve ---
+  const DIST = 78, ALZA = 40, slider = document.getElementById('animSlider'), btn = document.getElementById('animBtn');
+  let auto = !matchMedia('(prefers-reduced-motion: reduce)').matches, u = 0, t0 = performance.now();
+  const suave = x => x * x * (3 - 2 * x);
+  const poner = v => { u = v; modulo.position.x = DIST * suave(Math.min(v / 0.6, 1)); modulo.position.y = ALZA * suave(Math.max((v - 0.6) / 0.4, 0)); slider.value = Math.round(v * 100); };
+  const textoBtn = () => { btn.textContent = auto ? 'Pausar animación' : 'Animar'; btn.setAttribute('aria-pressed', String(auto)); };
+  btn.addEventListener('click', () => { auto = !auto; t0 = performance.now() - ((u * 3000) | 0); textoBtn(); });
+  slider.addEventListener('input', () => { auto = false; textoBtn(); poner(slider.value / 100); });
+  textoBtn();
+  function ciclo(ms) {                         // 0-1 s quieto, 3 s separa, 1 s quieto, 3 s junta
+    const T = ms % 8000;
+    if (T < 1000) return 0; if (T < 4000) return (T - 1000) / 3000;
+    if (T < 5000) return 1; return 1 - (T - 5000) / 3000;
+  }
+  (function loop(now) {
+    requestAnimationFrame(loop);
+    if (auto) poner(ciclo(now - t0));
+    ctl.update(); r.render(scene, cam);
+  })(performance.now());
+} catch (e) { msg.textContent = 'No se pudo cargar el modelo 3D (' + (e && e.message ? e.message : 'archivos STL no encontrados') + ').'; console.error(e); }
+</script>
+</body>
+</html>

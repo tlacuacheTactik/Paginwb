@@ -3,11 +3,27 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>GUÍA — Lentes inteligentes con visión artificial</title>
-<meta name="description" content="Prototipo académico de lentes con cámara ESP32-CAM y red neuronal YOLOv8s que avisan mediante patrones de pitidos sobre postes, banquetas rotas, ramas y árboles.">
-<meta property="og:title" content="GUÍA — Lentes que te dicen qué hay en tu camino">
-<meta property="og:description" content="Tecnología asistiva con visión artificial para personas con discapacidad visual. Escucha cómo funcionan los avisos.">
+<title>GUÍA | Lentes con IA que avisan obstáculos</title>
+<meta name="description" content="Lentes con cámara e IA que avisan con pitidos de postes, ramas y banquetas rotas. Preventa del prototipo desde Guadalajara, México.">
+<meta property="og:title" content="GUÍA | Lentes con IA que avisan obstáculos">
+<meta property="og:description" content="Lentes con cámara e IA que avisan con pitidos de postes, ramas y banquetas rotas. Preventa del prototipo desde Guadalajara, México.">
+<meta property="og:url" content="https://guiavison.me/">
 <meta property="og:type" content="website">
+<meta property="og:image" content="https://guiavison.me/og-guia.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Patilla de los lentes GUÍA con el módulo de cámara deslizándose por el riel">
+<meta property="og:site_name" content="GUÍA">
+<meta property="og:locale" content="es_MX">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="GUÍA | Lentes con IA que avisan obstáculos">
+<meta name="twitter:description" content="Lentes con cámara e IA que avisan con pitidos de postes, ramas y banquetas rotas. Preventa del prototipo desde Guadalajara, México.">
+<meta name="twitter:image" content="https://guiavison.me/og-guia.jpg">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="canonical" href="https://guiavison.me/">
+<meta name="theme-color" content="#0A1628">
 <script>
   document.documentElement.classList.add('js');
   (function(){
@@ -645,6 +661,112 @@ footer {
   .js .rv { opacity: 1; transform: none; transition: none; }
   .barFill { width: var(--target-w, 0%); }
 }
+
+/* ===== efectos-ui: microinteracciones ===== */
+/* 1) Interruptor elástico (modo claro/oscuro) */
+#toggleTema { position: relative; padding-right: 3.9rem; --kw: .9rem; }
+#toggleTema::before { content: ""; position: absolute; right: .6rem; top: 50%; width: 2.4rem; height: 1.3rem; margin-top: -.65rem; border-radius: 999px; background: var(--line); transition: background .3s; }
+#toggleTema[aria-pressed="true"]::before { background: var(--accent); }
+#toggleTema::after { content: ""; position: absolute; top: 50%; height: .9rem; width: var(--kw); margin-top: -.45rem; border-radius: 999px; background: var(--fg);
+  right: calc(.6rem + 2.4rem - var(--kw) - .2rem);
+  transition: right .55s cubic-bezier(.34, 1.8, .5, 1), width .25s cubic-bezier(.34, 1.8, .5, 1), background .3s; }
+#toggleTema[aria-pressed="true"]::after { right: calc(.6rem + .2rem); background: #060B16; }
+#toggleTema:active { --kw: 1.5rem; transform: none; }
+
+/* 3) Botón magnético: se mueve con la propiedad 'translate' (no pelea con hover) */
+.magnetico { transition: transform .18s, box-shadow .18s, background-color .18s, translate .25s cubic-bezier(.2, .8, .2, 1.4); }
+
+/* 4) Pestaña deslizante en el menú */
+.navLinks { position: relative; }
+.navLinks a { position: relative; z-index: 1; }
+.navPill { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 0; border-radius: 999px; pointer-events: none; opacity: 0;
+  background: color-mix(in srgb, var(--accent) 16%, transparent); border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+  transition: left .4s cubic-bezier(.34, 1.3, .5, 1), top .4s cubic-bezier(.34, 1.3, .5, 1), width .4s cubic-bezier(.34, 1.3, .5, 1), height .4s, opacity .25s; }
+.navLinks a.activo { color: var(--accent); }
+
+/* 5) Esqueleto mientras carga el visor 3D */
+#visor3dMsg { color: var(--muted); background: linear-gradient(100deg, transparent 30%, color-mix(in srgb, var(--fg) 10%, transparent) 50%, transparent 70%); background-size: 220% 100%; animation: brillo 1.5s linear infinite; }
+@keyframes brillo { from { background-position: 120% 0; } to { background-position: -120% 0; } }
+
+/* 6) Botón que se vuelve barra de progreso */
+.btn.prog { position: relative; overflow: hidden; }
+.btn.prog::after { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: var(--p, 0%); background: rgba(6, 11, 22, .22); transition: width .3s ease; pointer-events: none; }
+.btn.prog.listo { background: var(--ok); border-color: var(--ok); color: #fff; }
+
+@media (prefers-reduced-motion: reduce) {
+  #toggleTema::after, #toggleTema::before, .navPill, .btn.prog::after, .magnetico { transition: none; }
+  #visor3dMsg { animation: none; background: none; }
+}
+/* ===== fin efectos-ui ===== */
+
+/* ===== acordeón fluido ===== */
+details { overflow: hidden; transition: border-color .3s, background-color .3s, box-shadow .3s; }
+details:hover { border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); }
+details[open] { border-color: color-mix(in srgb, var(--accent) 70%, var(--line)); box-shadow: 0 6px 24px var(--accent-glow); }
+summary { list-style: none; display: flex; align-items: center; gap: .75rem; -webkit-tap-highlight-color: transparent; }
+summary::-webkit-details-marker { display: none; }
+summary::before { content: ""; flex: none; width: .55rem; height: .55rem; border-right: 2.5px solid var(--accent); border-bottom: 2.5px solid var(--accent);
+  transform: rotate(-45deg); transition: transform .38s cubic-bezier(.34, 1.56, .64, 1); }
+details[open] > summary::before { transform: rotate(45deg) translate(-1px, -1px); }
+summary:hover::before { margin-left: 2px; }
+details[open] > summary:hover::before { margin-left: 0; }
+@media (prefers-reduced-motion: reduce) { details, summary::before { transition: none; } }
+/* ===== fin acordeón ===== */
+
+/* ===== bandas (Simulador y Colaboración) también cambian con el tema claro ===== */
+:root[data-theme="light"] .band { --band: #E4EEF9; --bandfg: #0A1628; background: var(--band); color: var(--bandfg); }
+:root[data-theme="light"] .band .tag { color: var(--lamp) !important; border-color: rgba(180, 83, 9, .35) !important; }
+:root[data-theme="light"] .band .voiceToggle { background: rgba(10, 22, 40, .05); border-color: rgba(180, 83, 9, .5); color: var(--bandfg); }
+:root[data-theme="light"] .band .voiceToggle[aria-pressed="true"] { background: rgba(180, 83, 9, .14); border-color: var(--lamp); color: var(--lamp); }
+:root[data-theme="light"] .band .demoBox { background: rgba(255, 255, 255, .72); border-color: rgba(180, 83, 9, .30); box-shadow: 0 8px 28px rgba(15, 40, 80, .08); }
+:root[data-theme="light"] .band .btn { background: #fff; border-color: rgba(180, 83, 9, .5); color: var(--bandfg); }
+:root[data-theme="light"] .band .btn:hover { background: rgba(245, 168, 0, .18); border-color: var(--lamp); }
+:root[data-theme="light"] .band .btn[aria-pressed="true"] { background: var(--lamp-bright); border-color: var(--lamp-bright); color: #1A1200; }
+:root[data-theme="light"] .band .beepBadge { background: rgba(180, 83, 9, .12); color: var(--lamp); }
+:root[data-theme="light"] .band .btn[aria-pressed="true"] .beepBadge { background: #1A1200; color: var(--lamp-bright); }
+:root[data-theme="light"] .band .dots i { border-color: var(--lamp); }
+:root[data-theme="light"] .band .dots i.on { background: var(--lamp-bright); border-color: var(--lamp-bright); }
+:root[data-theme="light"] .band #aviso { color: var(--lamp); }
+:root[data-theme="light"] .band .field input, :root[data-theme="light"] .band .field textarea { background: #fff; border-color: rgba(10, 22, 40, .25); color: var(--bandfg); }
+:root[data-theme="light"] .band .priv { color: var(--muted); }
+:root[data-theme="light"] .band .statusMsg.ok { color: var(--ok); }
+:root[data-theme="light"] .band .statusMsg.err { color: var(--err); }
+:root[data-theme="light"] .band a { color: var(--accent); }
+/* ===== fin bandas ===== */
+
+/* arreglo: texto y enlace de las casillas de aviso en una sola línea fluida; enlaces legibles en bandas/tarjetas oscuras */
+.chk { display: block; padding-left: 2rem; position: relative; line-height: 1.5; }
+.chk input { position: absolute; left: 0; top: .1rem; }
+.band a, .card a { color: var(--accent); }
+:root[data-theme="light"] .card a { color: #5BB8F0; }
+/* ===== fin arreglo casillas ===== */
+
+/* ===== tarjetas de Preventa también cambian con el tema claro ===== */
+:root[data-theme="light"] .card { --band: #FFFFFF; --bandfg: #0A1628; background: #FFFFFF; color: #0A1628; border-color: var(--line); box-shadow: 0 14px 36px rgba(15, 40, 80, .12); }
+:root[data-theme="light"] .card p[style*="94A3B8"] { color: var(--muted) !important; }
+:root[data-theme="light"] .card ul { color: var(--muted); }
+:root[data-theme="light"] .card .precio, :root[data-theme="light"] .card #total { color: var(--lamp); }
+:root[data-theme="light"] .card .btn { background: var(--lamp-bright); border-color: var(--lamp-bright); color: #1A1200; box-shadow: 0 4px 20px rgba(245, 168, 0, .30); }
+:root[data-theme="light"] .card .field input, :root[data-theme="light"] .card .field textarea { background: #F4F8FC; border-color: rgba(10, 22, 40, .25); color: #0A1628; }
+:root[data-theme="light"] .card .priv { color: var(--muted); }
+:root[data-theme="light"] .card .statusMsg.ok { color: var(--ok); }
+:root[data-theme="light"] .card .statusMsg.err { color: var(--err); }
+:root[data-theme="light"] .card .cant button:hover { color: #fff; }
+:root[data-theme="light"] .card a { color: var(--accent); }
+/* ===== fin tarjetas preventa ===== */
+
+/* ===== accesibilidad: contraste y foco ===== */
+:root[data-theme="light"] { --accent: #145592; --lamp: #86380A; --muted: #3F4E63; }
+.priv { color: var(--muted); }
+p a, li a, label a, details a, .priv a { color: var(--accent); }
+:root[data-theme="dark"] p a, :root[data-theme="dark"] li a, :root[data-theme="dark"] label a, :root[data-theme="dark"] details a { color: #7CC4F5; }
+.tabla:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+/* enlaces del pie legibles en ambos temas */
+footer a { color: var(--accent); }
+:root[data-theme="dark"] footer a { color: #7CC4F5; }
+/* index.html (paleta original): botón principal con texto blanco sobre el azul oscuro del modo claro */
+:root[data-theme="light"] .btnGroup .btn:not(.alt) { color: #fff; }
+/* ===== fin accesibilidad ===== */
 </style>
 </head>
 <body>
@@ -773,7 +895,7 @@ footer {
   <div class="wrap">
     <span class="tag" aria-hidden="true">// MATRIZ DE DETECCIÓN</span>
     <h2>Qué detecta hoy</h2>
-    <div class="tabla rv">
+    <div class="tabla rv" tabindex="0" role="region" aria-label="Tabla (se desplaza horizontalmente)">
       <table>
         <thead><tr><th>Obstáculo</th><th>Patrón sonoro</th><th>mAP50</th><th>Estado</th></tr></thead>
         <tbody>
@@ -832,7 +954,7 @@ footer {
     <span class="tag" aria-hidden="true">// TRANSPARENCIA TÉCNICA</span>
     <h2>Cómo lo entrenamos</h2>
     <p>Partimos de YOLOv8, una red neuronal ya preentrenada, y la reentrenamos con imágenes etiquetadas de postes, banquetas rotas, ramas y árboles (transfer learning). Probamos varias configuraciones para ver cuál rendía mejor sobre las mismas imágenes de validación:</p>
-    <div class="tabla rv">
+    <div class="tabla rv" tabindex="0" role="region" aria-label="Tabla (se desplaza horizontalmente)">
       <table>
         <thead><tr><th>Modelo</th><th>Épocas</th><th>Precisión</th><th>Recall</th><th>mAP50</th><th>mAP50-95</th></tr></thead>
         <tbody>
@@ -1399,6 +1521,118 @@ footer {
   });
 })();
 </script>
+<script>
+/* efectos-ui: microinteracciones (se desactivan con "reducir movimiento") */
+(function () {
+  var reducir = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var puntero = matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+  /* 3) botones magnéticos */
+  if (!reducir && puntero) {
+    var imanes = document.querySelectorAll('.btnGroup .btn, #precio .btn[type="submit"], #contacto .btn[type="submit"]');
+    imanes.forEach(function (b) {
+      b.classList.add('magnetico');
+      document.addEventListener('pointermove', function (e) {
+        var r = b.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+        var dx = e.clientX - cx, dy = e.clientY - cy, d = Math.hypot(dx, dy), radio = Math.max(r.width, r.height) * 0.9;
+        if (d < radio) { var f = (1 - d / radio) * 0.35; b.style.translate = (dx * f).toFixed(1) + 'px ' + (dy * f).toFixed(1) + 'px'; }
+        else if (b.style.translate) { b.style.translate = ''; }
+      }, { passive: true });
+    });
+  }
+
+  /* 4) pestaña deslizante + sección activa en el menú */
+  var nav = document.querySelector('.navLinks');
+  if (nav) {
+    var pill = document.createElement('span'); pill.className = 'navPill'; pill.setAttribute('aria-hidden', 'true'); nav.insertBefore(pill, nav.firstChild);
+    var links = [].slice.call(nav.querySelectorAll('a[href^="#"]')), actual = null;
+    function mover(a) {
+      if (!a) { pill.style.opacity = 0; return; }
+      pill.style.opacity = 1;
+      pill.style.left = (a.offsetLeft - 10) + 'px'; pill.style.top = (a.offsetTop - 4) + 'px';
+      pill.style.width = (a.offsetWidth + 20) + 'px'; pill.style.height = (a.offsetHeight + 8) + 'px';
+    }
+    function fijar(a) { actual = a; links.forEach(function (l) { l.classList.toggle('activo', l === a); }); mover(a); }
+    links.forEach(function (a) {
+      a.addEventListener('mouseenter', function () { mover(a); });
+      a.addEventListener('focus', function () { mover(a); });
+      a.addEventListener('mouseleave', function () { mover(actual); });
+      a.addEventListener('blur', function () { mover(actual); });
+    });
+    var secs = links.map(function (a) { return document.querySelector(a.getAttribute('href')); });
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (es) {
+        es.forEach(function (e) { if (e.isIntersecting) fijar(links[secs.indexOf(e.target)]); });
+      }, { rootMargin: '-35% 0px -60% 0px' });
+      secs.forEach(function (sc) { if (sc) io.observe(sc); });
+    }
+    addEventListener('resize', function () { mover(actual); });
+  }
+
+  /* 6) botón -> barra de progreso -> "✓ Enviado" (observa el 'disabled' que ya pone el formulario) */
+  function conProgreso(btn, estadoEl) {
+    if (!btn || !estadoEl) return;
+    var original = btn.textContent, timer = null, volver = null;
+    new MutationObserver(function () {
+      clearInterval(timer); clearTimeout(volver);
+      if (btn.disabled) {
+        original = btn.dataset.orig || btn.textContent; btn.dataset.orig = original;
+        btn.classList.remove('listo'); btn.classList.add('prog'); btn.textContent = 'Enviando…';
+        var p = 8; btn.style.setProperty('--p', p + '%');
+        timer = setInterval(function () { p += (88 - p) * 0.12; btn.style.setProperty('--p', p.toFixed(1) + '%'); }, 150);
+      } else {
+        var ok = estadoEl.classList.contains('ok');
+        btn.style.setProperty('--p', ok ? '100%' : '0%');
+        btn.textContent = ok ? '✓ Enviado' : 'Reintentar';
+        if (ok) btn.classList.add('listo');
+        volver = setTimeout(function () { btn.classList.remove('prog', 'listo'); btn.textContent = original; btn.style.removeProperty('--p'); }, 2400);
+      }
+    }).observe(btn, { attributes: true, attributeFilter: ['disabled'] });
+  }
+  var fp = document.getElementById('formPedido'), fc = document.getElementById('formContacto');
+  if (fp) conProgreso(fp.querySelector('button[type="submit"]'), document.getElementById('pedStatus'));
+  if (fc) conProgreso(fc.querySelector('button[type="submit"]'), document.getElementById('conStatus'));
+
+  /* 9) inclinación según la velocidad del scroll (suave, solo en las rejillas de tarjetas) */
+  if (!reducir) {
+    var rejillas = document.querySelectorAll('.cardsGrid'), ultimo = scrollY, ang = 0;
+    (function tick() {
+      var v = scrollY - ultimo; ultimo = scrollY;
+      var meta = Math.max(-2, Math.min(2, v * 0.12));
+      ang += (meta - ang) * 0.12;
+      var t = Math.abs(ang) > 0.02 ? 'skewY(' + ang.toFixed(2) + 'deg)' : '';
+      rejillas.forEach(function (g) { g.style.transform = t; });
+      requestAnimationFrame(tick);
+    })();
+  }
+})();
+</script>
+<script>
+/* acordeón fluido: anima la altura al abrir y cerrar cada <details> */
+(function () {
+  var reducir = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reducir || !('animate' in Element.prototype)) return;
+  document.querySelectorAll('details').forEach(function (d) {
+    var sum = d.querySelector('summary'), anim = null;
+    sum.addEventListener('click', function (e) {
+      e.preventDefault();
+      if (anim) { anim.cancel(); anim = null; }
+      var ini = d.offsetHeight, abrir = !d.open, fin;
+      if (abrir) {
+        d.open = true; fin = d.offsetHeight;
+        var cont = d.querySelector('summary ~ *');
+        if (cont) cont.animate([{ opacity: 0, transform: 'translateY(-8px)' }, { opacity: 1, transform: 'none' }], { duration: 420, delay: 70, easing: 'ease-out', fill: 'backwards' });
+      } else {
+        var cs = getComputedStyle(d);
+        fin = sum.offsetHeight + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) + parseFloat(cs.borderTopWidth) + parseFloat(cs.borderBottomWidth);
+      }
+      anim = d.animate({ height: [ini + 'px', fin + 'px'] }, { duration: abrir ? 460 : 340, easing: 'cubic-bezier(.22, 1, .36, 1)' });
+      anim.onfinish = function () { if (!abrir) d.open = false; anim = null; };
+      anim.oncancel = function () { anim = null; };
+    });
+  });
+})();
+</script>
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';
@@ -1410,7 +1644,7 @@ try {
   const cam = new THREE.PerspectiveCamera(35, 1, 1, 2000);
   const r = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   r.setPixelRatio(Math.min(devicePixelRatio, 2));
-  cont.appendChild(r.domElement);
+  cont.appendChild(r.domElement); r.domElement.style.cssText = 'opacity:0;transition:opacity .8s ease';
   scene.add(new THREE.HemisphereLight(0xffffff, 0x445566, 1.1));
   const d = new THREE.DirectionalLight(0xffffff, 1.4); d.position.set(80, 120, 100); scene.add(d);
   const grupo = new THREE.Group(); scene.add(grupo);
@@ -1435,7 +1669,7 @@ try {
   ctl.addEventListener('start', () => ctl.autoRotate = false);
   const ajustar = () => { const w = cont.clientWidth, h = cont.clientHeight; r.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); };
   addEventListener('resize', ajustar); ajustar();
-  msg.remove();
+  msg.remove(); requestAnimationFrame(() => { r.domElement.style.opacity = 1; });
   // --- animación: el soporte se desliza por el riel (hacia atrás, +X) y vuelve ---
   const DIST = 78, ALZA = 40, slider = document.getElementById('animSlider'), btn = document.getElementById('animBtn');
   let auto = !matchMedia('(prefers-reduced-motion: reduce)').matches, u = 0, t0 = performance.now();
